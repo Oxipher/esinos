@@ -34,5 +34,6 @@ void prio_run(void);          /* Priority-based scheduler */
 /* Full and visual demo entry points */
 void full_demo(int step);     /* Run full scheduling and memory demonstrations */
 void demo_week_visual(int which); /* 1 = sched, 2 = memoire, 3 = fs : contenu 404 OS partage par ./demo et ./esinos */
+void demo_custom_visual(const char *path); /* Animated charts for a workload file */
 
 #endif
