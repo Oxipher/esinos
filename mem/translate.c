@@ -1,3 +1,4 @@
+/* translate.c : page table, logical -> physical translation, helpers. */
 #include <stdio.h>
 #include "mem.h"
 
@@ -15,19 +16,22 @@ void mem_init(void) {
 
 /* Translate a logical address into a physical address via the page table */
 int mem_translate(int logical_addr, int *phys_addr) {
-    /* Split logical address into page number and byte offset within the page */
+    /* Reject negative addresses first (avoids a negative page number) */
+    if (logical_addr < 0) {
+        return MEM_BAD_ADDR;
+    }
+    /* Split logical address into page number and byte offset */
     int page = logical_addr / PAGE_SIZE;
     int offset = logical_addr % PAGE_SIZE;
 
-    /* Reject negative or out-of-range logical addresses */
-    if (logical_addr < 0 || page >= NUM_PAGES) {
+    if (page >= NUM_PAGES) {
         return MEM_BAD_ADDR;
     }
-    /* Signal a page fault if the target page is not currently mapped */
+    /* Page not mapped: page fault */
     if (!mem_table[page].valid) {
         return MEM_PAGE_FAULT;
     }
-    /* Combine mapped physical frame base and page offset */
+    /* Physical address = frame base + offset */
     *phys_addr = mem_table[page].frame * PAGE_SIZE + offset;
     return MEM_OK;
 }
@@ -41,7 +45,7 @@ int mem_load(int page) {
     if (mem_table[page].valid) {
         return mem_table[page].frame;
     }
-    /* Scan physical frames for one not currently claimed by any valid page */
+    /* Look for a frame not claimed by any valid page */
     for (int f = 0; f < NUM_FRAMES; f++) {
         int taken = 0;
         for (int p = 0; p < NUM_PAGES; p++) {
@@ -50,7 +54,6 @@ int mem_load(int page) {
                 break;
             }
         }
-        /* Claim free frame `f` for `page` */
         if (!taken) {
             mem_table[page].frame = f;
             mem_table[page].valid = 1;
@@ -58,30 +61,38 @@ int mem_load(int page) {
             return f;
         }
     }
-    /* No free frame available */
-    return -1;
+    return -1;   /* no free frame */
 }
 
-/* Print current contents of the page table */
+/* Print the page table ('-' in the frame column = page not loaded) */
 void mem_print_table(void) {
     printf("page | cadre | valide | dernier acces\n");
     printf("-----+-------+--------+--------------\n");
     for (int p = 0; p < NUM_PAGES; p++) {
-        printf("%4d | %5d | %6d | %13d\n",
-               p, mem_table[p].frame, mem_table[p].valid, mem_table[p].last_access);
+        if (mem_table[p].frame < 0) {
+            printf("%4d | %5s | %6d | %13d\n",
+                   p, "-", mem_table[p].valid, mem_table[p].last_access);
+        } else {
+            printf("%4d | %5d | %6d | %13d\n",
+                   p, mem_table[p].frame, mem_table[p].valid, mem_table[p].last_access);
+        }
     }
 }
 
-/* Print current values stored in `frames[0..n_frames - 1]` */
+/* Print frames[0..n_frames-1]; an empty frame (-1) is shown as '-' */
 void mem_print_frames(const int *frames, int n_frames) {
     printf("[");
     for (int f = 0; f < n_frames; f++) {
-        printf(" %2d", frames[f]);
+        if (frames[f] < 0) {
+            printf("  -");
+        } else {
+            printf(" %2d", frames[f]);
+        }
     }
     printf(" ]");
 }
 
-/* Read up to `max_refs` integer page numbers from file at `path` */
+/* Read up to `max_refs` integer page numbers from the file at `path` */
 int mem_read_refs(const char *path, int *refs, int max_refs) {
     FILE *f = fopen(path, "r");
     if (f == NULL) {
@@ -95,7 +106,7 @@ int mem_read_refs(const char *path, int *refs, int max_refs) {
     return n;
 }
 
-/* Interactive loop demonstrating page loading and logical-to-physical translation */
+/* Interactive loop: load pages 0 and 1, then translate typed addresses */
 int mem_translate_demo(void) {
     mem_init();
     mem_load(0);
