@@ -9,7 +9,7 @@ MEM_SRC = mem/translate.c mem/fifo.c mem/lru.c mem/optimal.c mem/tlb.c
 FS_SRC = fs/fs.c
 
 # Shared subsystem sources used across main, menu, and demo binaries
-CORE_SRC = workload.c demo_core.c ui/ui.c \
+CORE_SRC = workload.c demo_core.c demo_visual.c ui/ui.c \
            util/gantt.c util/metrics.c \
            sched/fcfs.c sched/sjf.c sched/rr.c sched/priority.c \
            $(MEM_SRC) $(FS_SRC)
