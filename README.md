@@ -149,5 +149,6 @@ are disabled and the plain text output is used, so tests stay automatic.
 - `demo.mp4`: demonstration video (camera on)
 
 ## Authors
-
-<Name 1> · <Name 2> · <Name 3> · <Name 4>
+- Wiam Jlida.
+- Yasmine Senhaji.
+- Lilia Jaloun.
