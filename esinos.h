@@ -10,7 +10,7 @@ typedef struct {
     char name[8];     /* Short process label (up to 7 chars + '\0') */
     int arrival_ms;   /* Arrival time in milliseconds */
     int burst_ms;     /* Total CPU burst duration in milliseconds */
-    int priority;     /* Scheduling priority value */
+    int priority;     /* Scheduling priority value (lower = more urgent) */
     int finish_ms;    /* Completion timestamp in milliseconds */
 } Proc;
 
@@ -31,9 +31,12 @@ void sjf_run(void);           /* Shortest Job First scheduler */
 void rr_run(int quantum_ms);  /* Round-Robin scheduler with time slice `quantum_ms` */
 void prio_run(void);          /* Priority-based scheduler */
 
-/* Full and visual demo entry points */
-void full_demo(int step);     /* Run full scheduling and memory demonstrations */
-void demo_week_visual(int which); /* 1 = sched, 2 = memoire, 3 = fs : contenu 404 OS partage par ./demo et ./esinos */
-void demo_custom_visual(const char *path); /* Animated charts for a workload file */
+/* Demo entry points */
+void full_demo(int step);         /* Text demo (demo_core.c): scheduling + memory */
+void demo_week_visual(int which); /* Animated screens (demo_visual.c): 1 = sched, 2 = memory, 3 = fs */
+void demo_custom_visual(const char *path); /* Animated charts for a workload file (demo_visual.c) */
+
+/* Shared helper (demo_core.c): load data/references.txt or the default string */
+int load_refs(int *refs);
 
 #endif
