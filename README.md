@@ -146,7 +146,7 @@ are disabled and the plain text output is used, so tests stay automatic.
 
 - `code/`: commented source code
 - `report.pdf`: approach, difficulties, results, links with the course
-- `demo.mp4`: demonstration video (camera on)
+- `demo.mp4`: demonstration video (camera off)
 
 ## Authors
 - Wiam Jlida.
